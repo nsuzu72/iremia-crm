@@ -1,0 +1,11 @@
+{
+  "name": "OC Digital Client Portal",
+  "short_name": "OC Digital",
+  "start_url": "/app",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0f4c81",
+  "icons": [
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
