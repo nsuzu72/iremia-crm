@@ -1,28 +1,451 @@
+/* ============================================================
+   OC DIGITAL x RENAULT — Iremia CRM design system
+   ------------------------------------------------------------
+   OC Digital colors (solar orange + black/white canvas)
+   Renault design language (square corners, hairline dividers,
+   minimal bottom-border inputs, shadow-free color blocking,
+   one scarce accent, display type at 0.95 line-height).
+   Font: Inter Tight (the sanctioned NouvelR substitute).
+
+   Tailwind v4 CSS-first config. Full replacement for
+   src/app/globals.css — keep the same filename.
+   ============================================================ */
+
 @import "tailwindcss";
 
+/* ---------- Theme tokens (generate Tailwind utilities) ---------- */
+
+@theme {
+  /* Radius: flattened to the Renault near-square scale.
+     Existing rounded-xl / rounded-lg usages across the app
+     become 4px automatically — no file changes needed. */
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --radius-xl: 4px;
+  --radius-2xl: 4px;
+  --radius-3xl: 4px;
+
+  /* Colors as utilities: bg-primary, text-ink, bg-surface-dark,
+     border-hairline, text-mute, etc. */
+  --color-primary: #ff5a00;
+  --color-primary-deep: #e04800;
+  --color-accent: #ffd000;
+  --color-ink: #000000;
+  --color-body: #222222;
+  --color-charcoal: #333333;
+  --color-mute: #666666;
+  --color-ash: #8a8a8a;
+  --color-stone: #d4d4d4;
+  --color-canvas: #ffffff;
+  --color-surface-soft: #f7f7f7;
+  --color-surface-dark: #000000;
+  --color-surface-deep: #111111;
+  --color-hairline: #e8e8e8;
+  --color-hairline-strong: #000000;
+  --color-divider-dark: rgba(255, 255, 255, 0.16);
+  --color-on-dark: #ffffff;
+  --color-on-dark-mute: rgba(255, 255, 255, 0.72);
+  --color-solar-yellow: #ffd000;
+  --color-solar-orange: #ff7a00;
+  --color-solar-red: #f24c00;
+}
+
+/* Font: wired to next/font in layout.tsx (variable --font-inter-tight) */
+@theme inline {
+  --font-sans: var(--font-inter-tight), "Inter Tight", ui-sans-serif,
+    system-ui, sans-serif;
+}
+
+/* ---------- App variables (names the pages already use) ----------
+   Every variable from the old :root is redefined, so all
+   existing bg-[var(--surface)] / text-[var(--muted)] / etc.
+   pick up the new palette with zero markup changes. */
+
 :root {
-  --bg: #f5f6f8;
-  --surface: #ffffff;
-  --border: #e5e7eb;
-  --text: #1f2937;
-  --muted: #6b7280;
-  --primary: #0f4c81;
+  /* legacy names — new values */
+  --bg: #f7f7f7;            /* page canvas (soft) */
+  --surface: #ffffff;       /* cards, tables */
+  --border: #e8e8e8;        /* hairline */
+  --text: #000000;          /* ink */
+  --muted: #666666;
+  --primary: #ff5a00;       /* solar orange */
+  --primary-hover: #e04800;
+  --accent: #ffd000;        /* solar yellow */
+  --shadow: none;           /* Renault: elevation by color, not shadow */
+  --radius: 4px;
+
+  /* semantic calendar colors stay honest — do not restyle these */
   --blue: #2563eb;
   --yellow: #eab308;
   --red: #dc2626;
   --green: #16a34a;
+
+  /* extended tokens */
+  --primary-deep: #e04800;
+  --on-primary: #000000;
+  --ink: #000000;
+  --body: #222222;
+  --charcoal: #333333;
+  --ash: #8a8a8a;
+  --stone: #d4d4d4;
+  --canvas: #ffffff;
+  --surface-soft: #f7f7f7;
+  --surface-dark: #000000;
+  --surface-deep: #111111;
+  --hairline: #e8e8e8;
+  --hairline-strong: #000000;
+  --divider-dark: rgba(255, 255, 255, 0.16);
+  --on-dark: #ffffff;
+  --on-dark-mute: rgba(255, 255, 255, 0.72);
+  --solar-yellow: #ffd000;
+  --solar-orange: #ff7a00;
+  --solar-red: #f24c00;
 }
 
-body {
-  background: var(--bg);
-  color: var(--text);
+/* ---------- Base ---------- */
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  /* Default border color for bare `border` utilities (hairline) */
+  *, ::before, ::after {
+    border-color: var(--hairline);
+  }
+  button {
+    cursor: pointer;
+  }
 }
 
-@theme inline {
-  --color-oc: var(--primary);
-  --color-status-blue: var(--blue);
-  --color-status-yellow: var(--yellow);
-  --color-status-red: var(--red);
-  --color-status-green: var(--green);
+/* ============================================================
+   GLOBAL MINIMAL INPUTS (Renault signature)
+   ------------------------------------------------------------
+   Plain CSS, intentionally OUTSIDE @layer so it overrides
+   the rounded/border/padding utilities already on inputs.
+   Every input, select, and textarea becomes the bottom-border
+   style. To revert, delete this block.
+   ============================================================ */
+
+input,
+select,
+textarea {
+  background: transparent;
+  color: var(--ink);
+  border: none;
+  border-bottom: 1px solid var(--hairline-strong);
+  border-radius: 0;
+  padding: 12px 2px;
+  height: 48px;
+  font-size: 16px;
+  font-weight: 400;
+  font-family: inherit;
+  width: 100%;
+  outline: none;
+  transition: border-color 0.15s ease, border-bottom-width 0.1s ease;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--ash);
+}
+input:focus,
+select:focus,
+textarea:focus {
+  border-bottom-width: 2px;
+  border-color: var(--primary);
+  padding-bottom: 11px;
+}
+/* exceptions that must keep native behavior */
+input[type="checkbox"],
+input[type="radio"] {
+  width: auto;
+  height: auto;
+  border: none;
+  padding: 0;
+}
+input[type="file"] {
+  border: none;
+  padding: 12px 0;
+  height: auto;
+}
+textarea {
+  height: auto;
+  min-height: 96px;
+  resize: vertical;
+}
+/* dark surfaces: keep placeholders legible */
+.surface-dark input,
+.band-dark input,
+input.on-dark {
+  color: var(--on-dark);
+  border-bottom-color: var(--on-dark);
 }
 
+/* ============================================================
+   COMPONENT CLASSES (plain CSS — beat Tailwind utilities)
+   ============================================================ */
+
+/* ---- Display typography: 700, 0.95 line-height, tight ---- */
+.display-xl {
+  font-size: clamp(2.75rem, 5.5vw, 4.25rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.015em;
+}
+.display-lg {
+  font-size: clamp(2.1rem, 4vw, 2.9rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+}
+.display-md {
+  font-size: clamp(1.65rem, 2.8vw, 2.1rem);
+  font-weight: 700;
+  line-height: 0.95;
+}
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Eyebrow labels ---- */
+.overline {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--primary);
+}
+.overline-ink {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+.overline-mute {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.field-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+/* ---- Buttons: crisp 2px corners, 48px height ---- */
+.btn-primary,
+.btn-dark,
+.btn-outline-dark,
+.btn-outline-light {
+  font-size: 14.4px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.14px;
+  padding: 0 24px;
+  height: 48px;
+  border-radius: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease,
+    transform 0.12s ease;
+}
+.btn-primary {
+  background: var(--primary);
+  color: #ffffff;
+}
+.btn-primary:hover {
+  background: var(--primary-deep);
+}
+.btn-primary:active {
+  transform: translateY(1px);
+}
+.btn-primary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.btn-dark {
+  background: var(--surface-dark);
+  color: var(--on-dark);
+}
+.btn-dark:hover {
+  background: var(--body);
+}
+.btn-outline-dark {
+  background: var(--canvas);
+  color: var(--ink);
+  border: 1px solid var(--hairline-strong);
+  padding: 0 23px;
+}
+.btn-outline-dark:hover {
+  background: var(--ink);
+  color: var(--canvas);
+}
+.btn-outline-light {
+  background: transparent;
+  color: var(--on-dark);
+  border: 1px solid var(--on-dark);
+  padding: 0 23px;
+}
+.btn-outline-light:hover {
+  background: var(--on-dark);
+  color: var(--ink);
+}
+
+/* Icon-only buttons (row actions, close buttons) */
+.btn-ghost {
+  width: 40px;
+  height: 40px;
+  border-radius: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.btn-ghost:hover {
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+.btn-ghost.danger:hover {
+  color: var(--red);
+}
+
+/* ---- Pills: ONLY for category tabs / filter chips / badges ---- */
+.cat-pill {
+  background: var(--canvas);
+  color: var(--ink);
+  border: 1px solid var(--stone);
+  border-radius: 46px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 10px 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.cat-pill:hover {
+  border-color: var(--ink);
+}
+.cat-pill.active {
+  background: var(--ink);
+  color: var(--on-dark);
+  border-color: var(--ink);
+}
+
+/* Solar gradient badge (status highlight, "Most Popular" style) */
+.badge-solar {
+  background: linear-gradient(
+    135deg,
+    var(--solar-yellow) 0%,
+    var(--solar-orange) 52%,
+    var(--solar-red) 100%
+  );
+  color: var(--on-primary);
+  border-radius: 46px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 6px 14px;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* ---- Surfaces ---- */
+.panel {
+  background: var(--canvas);
+  border: 1px solid var(--hairline);
+  border-radius: 0;
+}
+.panel-strong {
+  background: var(--canvas);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 0;
+}
+.band-dark {
+  background: var(--surface-dark);
+  color: var(--on-dark);
+}
+.band-soft {
+  background: var(--surface-soft);
+}
+
+/* ---- The OC Digital solar gradient ---- */
+.bg-solar {
+  background: linear-gradient(
+    135deg,
+    var(--solar-yellow) 0%,
+    var(--solar-orange) 52%,
+    var(--solar-red) 100%
+  );
+}
+.text-solar {
+  background: linear-gradient(
+    135deg,
+    var(--solar-yellow) 0%,
+    var(--solar-orange) 55%,
+    var(--solar-red) 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ---- Tables: catalogue precision ---- */
+.table-clean {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.table-clean thead th {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  text-align: left;
+  padding: 12px;
+  border-bottom: 1px solid var(--hairline-strong);
+}
+.table-clean tbody td {
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--body);
+}
+.table-clean tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* ---- Utilities ---- */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
